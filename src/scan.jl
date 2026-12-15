@@ -693,10 +693,10 @@ function scan(table, scan::Scan)
     else
         idx = 1:nrows
     end
-    skipped = min(b.offset, length(idx))
-    available = length(idx) - skipped
-    taken = b.limit === nothing ? available : min(b.limit, available)
-    idx = idx[(skipped + 1):(skipped + taken)]
+    lo = min(b.offset, length(idx)) + 1
+    hi = b.limit === nothing ? length(idx) : min(length(idx), lo + b.limit)
+    taken = max(hi - lo + 1, 0)
+    idx = idx[lo:hi]
     outnames = Tuple(c.name for c in b.columns)
     isempty(outnames) && return _ScanTable(NamedTuple(), taken)
     outcols = Tuple(_converted(c.type, _takecolumn(getcolumn(cols, c.index), idx)) for c in b.columns)
